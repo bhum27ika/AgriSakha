@@ -1,0 +1,2647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSakha - Farmer Support System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            display: flex;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 0;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+
+        .logo {
+            padding: 20px;
+            border-bottom: 1px solid #34495e;
+            text-align: center;
+            background: rgba(0,0,0,0.1);
+        }
+
+        .logo h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .nav-menu {
+            padding: 15px 0;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            border-left-color: #3498db;
+        }
+
+        .nav-link.active {
+            background: #27ae60;
+            border-left-color: #2ecc71;
+        }
+
+        .nav-icon {
+            margin-right: 12px;
+            font-size: 16px;
+            width: 20px;
+        }
+
+        .dropdown-arrow {
+            margin-left: auto;
+            font-size: 10px;
+            transition: transform 0.3s;
+        }
+
+        .dropdown-arrow.rotated {
+            transform: rotate(180deg);
+        }
+
+        .submenu {
+            background: rgba(0,0,0,0.2);
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.3s ease;
+        }
+
+        .submenu.show {
+            max-height: 200px;
+        }
+
+        .submenu-link {
+            display: block;
+            padding: 12px 20px 12px 50px;
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            font-size: 13px;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            cursor: pointer;
+        }
+
+        .submenu-link:hover {
+            background: rgba(255,255,255,0.1);
+            border-left-color: #3498db;
+        }
+
+        .submenu-link.active {
+            background: #2980b9;
+            border-left-color: #3498db;
+            color: white;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-bottom: 1px solid #e9ecef;
+            z-index: 10;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .content-wrapper {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        /* Page Sections */
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard Styles */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border-left: 5px solid #3498db;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        .stat-card.temperature { border-left-color: #e74c3c; }
+        .stat-card.humidity { border-left-color: #f39c12; }
+        .stat-card.wind { border-left-color: #1abc9c; }
+        .stat-card.precipitation { border-left-color: #3498db; }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-right: 15px;
+        }
+
+        .stat-card.temperature .stat-icon { background: #fdeded; color: #e74c3c; }
+        .stat-card.humidity .stat-icon { background: #fef9e7; color: #f39c12; }
+        .stat-card.wind .stat-icon { background: #e8f5e8; color: #1abc9c; }
+        .stat-card.precipitation .stat-icon { background: #e3f2fd; color: #3498db; }
+
+        .stat-info h3 {
+            font-size: 16px;
+            color: #7f8c8d;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        /* Priorities Section */
+        .priorities-section {
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title-icon {
+            margin-right: 10px;
+            font-size: 22px;
+        }
+
+        .priority-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 25px;
+        }
+
+        .priority-item {
+            text-align: center;
+            padding: 25px 20px;
+            border-radius: 12px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .priority-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .priority-number {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .priority-high .priority-number { color: #e74c3c; }
+        .priority-medium .priority-number { color: #1abc9c; }
+        .priority-low .priority-number { color: #f39c12; }
+        .priority-total .priority-number { color: #3498db; }
+
+        .priority-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Quick Links */
+        .quick-links {
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 35px;
+        }
+
+        .quick-links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .quick-link {
+            padding: 20px;
+            border: 2px dashed #dee2e6;
+            border-radius: 12px;
+            background: #f8f9fa;
+            text-align: center;
+            color: #7f8c8d;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .quick-link:hover {
+            border-color: #3498db;
+            background: #e3f2fd;
+            color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        /* Charts Section */
+        .charts-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 35px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 25px;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            height: 200px;
+            margin-top: 20px;
+            gap: 15px;
+        }
+
+        .bar {
+            flex: 1;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: end;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 10px 5px;
+        }
+
+        .bar:hover {
+            filter: brightness(1.1);
+            transform: scale(1.02);
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: #2c3e50;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* Data Table Styles */
+        .data-section {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .table-header h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .table-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            min-width: 250px;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #f1f3f4;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+            border-bottom: 2px solid #e9ecef;
+            position: sticky;
+            top: 0;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Status Badges */
+        .status-badge, .crop-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-align: center;
+            display: inline-block;
+            min-width: 80px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .status-high { background: #fdeded; color: #e74c3c; }
+        .status-medium { background: #e8f5e8; color: #27ae60; }
+        .status-low { background: #fff3cd; color: #856404; }
+        .status-resolved { background: #d1ecf1; color: #0c5460; }
+        .status-progress { background: #f8d7da; color: #721c24; }
+        .status-open { background: #ffeaa7; color: #d63031; }
+
+        .crop-rice { background: #1abc9c; color: white; }
+        .crop-wheat { background: #3498db; color: white; }
+        .crop-vegetables { background: #e74c3c; color: white; }
+        .crop-fruits { background: #9b59b6; color: white; }
+
+        /* Issue Types Grid */
+        .issue-types-grid, .weather-types-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .type-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border-left: 5px solid #3498db;
+            transition: all 0.3s ease;
+        }
+
+        .type-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        .type-card.pest { border-left-color: #e74c3c; }
+        .type-card.disease { border-left-color: #9b59b6; }
+        .type-card.soil { border-left-color: #27ae60; }
+        .type-card.water { border-left-color: #f39c12; }
+
+        .type-header {
+            padding: 25px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .type-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+        }
+
+        .type-icon {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+
+        .type-content {
+            padding: 25px;
+        }
+
+        .type-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #f1f3f4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .type-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-id {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 15px;
+        }
+
+        .item-desc {
+            font-size: 13px;
+            color: #7f8c8d;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #95a5a6;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Map Container */
+        .map-container {
+            height: 500px;
+            background: #f8f9fa;
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid #e9ecef;
+        }
+
+        .map-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        }
+
+        .map-label {
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 500;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* Farmer Markers */
+        .farmer-marker {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        .farmer-marker:hover {
+            transform: scale(1.2);
+            z-index: 101;
+        }
+
+        .farmer-marker.active {
+            z-index: 102;
+        }
+
+        .marker-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 2;
+        }
+
+        .wheat-marker { background: #3498db; }
+        .rice-marker { background: #1abc9c; }
+        .vegetables-marker { background: #e74c3c; }
+        .fruits-marker { background: #9b59b6; }
+
+        .marker-pulse {
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(52, 152, 219, 0.3);
+            animation: pulse 2s infinite;
+            z-index: 1;
+        }
+
+        .vegetables-marker + .marker-pulse { background: rgba(231, 76, 60, 0.3); }
+        .rice-marker + .marker-pulse { background: rgba(26, 188, 156, 0.3); }
+        .fruits-marker + .marker-pulse { background: rgba(155, 89, 182, 0.3); }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.5);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        /* Map Controls */
+        .map-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 200;
+        }
+
+        .map-control-btn {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .map-control-btn:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Map Legend */
+        .map-legend {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid #e9ecef;
+            z-index: 200;
+            min-width: 140px;
+        }
+
+        .legend-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #495057;
+        }
+
+        .legend-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .legend-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        /* Farmer Info Panel */
+        .farmer-info-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border: 1px solid #e9ecef;
+            width: 280px;
+            z-index: 300;
+            animation: slideInLeft 0.3s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .info-header {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .info-header h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+
+        .close-btn:hover {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .info-content {
+            padding: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f3f4;
+        }
+
+        .info-row:last-of-type {
+            border-bottom: none;
+            margin-bottom: 15px;
+        }
+
+        .info-label {
+            font-size: 13px;
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .info-row span:last-child {
+            font-size: 14px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .info-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 12px;
+            flex: 1;
+        }
+
+        /* Map Zoom States */
+        .map-container.zoomed-in {
+            transform-origin: center center;
+        }
+
+        .map-container.zoomed-in .map-background {
+            transform: scale(1.5);
+        }
+
+        .map-container.zoomed-in .farmer-marker {
+            transform: scale(1.3);
+        }
+
+        /* Responsive Map */
+        @media (max-width: 768px) {
+            .map-container {
+                height: 400px;
+            }
+
+            .farmer-info-panel {
+                width: 250px;
+                left: 10px;
+                top: 10px;
+            }
+
+            .map-legend {
+                bottom: 10px;
+                left: 10px;
+                padding: 12px;
+            }
+
+            .map-controls {
+                top: 10px;
+                right: 10px;
+            }
+
+            .map-control-btn {
+                width: 35px;
+                height: 35px;
+                font-size: 14px;
+            }
+        }
+
+        /* Market Summary */
+        .market-summary {
+            background: #f8f9fa;
+            padding: 25px;
+            margin: 25px;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+        }
+
+        .summary-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            font-weight: 500;
+            color: #7f8c8d;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            color: #27ae60;
+            font-size: 16px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -260px;
+                top: 0;
+                height: 100vh;
+                z-index: 1000;
+                transition: left 0.3s ease;
+            }
+
+            .sidebar.open {
+                left: 0;
+            }
+
+            .main-content {
+                width: 100%;
+            }
+
+            .content-wrapper {
+                padding: 20px;
+            }
+
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                padding: 15px 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .table-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-input {
+                min-width: auto;
+                width: 100%;
+            }
+        }
+
+        /* Mobile Menu Button */
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+    
+    <div class="sidebar" id="sidebar">
+        <div class="logo">
+            <h2>AgriSakha</h2>
+            <p>Farmer Support System</p>
+        </div>
+        
+        <nav class="nav-menu">
+            <div class="nav-item">
+                <div class="nav-link active" onclick="showPage('dashboard')">
+                    <span class="nav-icon">🏠</span>
+                    Dashboard
+                </div>
+            </div>
+            
+            <div class="nav-item">
+                <div class="nav-link" onclick="toggleSubmenu('escalation')">
+                    <span class="nav-icon">⚠️</span>
+                    Escalation Issues
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div class="submenu" id="escalation-submenu">
+                    <div class="submenu-link" onclick="showPage('all-escalation-issues')">All Escalation Issues</div>
+                    <div class="submenu-link" onclick="showPage('issue-types')">Issue Types</div>
+                </div>
+            </div>
+            
+            <div class="nav-item">
+                <div class="nav-link" onclick="toggleSubmenu('weather')">
+                    <span class="nav-icon">🌤️</span>
+                    Weather Updates
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div class="submenu" id="weather-submenu">
+                    <div class="submenu-link" onclick="showPage('all-weather-updates')">All Weather Updates</div>
+                    <div class="submenu-link" onclick="showPage('weather-types')">Weather Types</div>
+                </div>
+            </div>
+            
+            <div class="nav-item">
+                <div class="nav-link" onclick="toggleSubmenu('resource')">
+                    <span class="nav-icon">📦</span>
+                    Resource Allocation
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div class="submenu" id="resource-submenu">
+                    <div class="submenu-link" onclick="showPage('all-resource-allocation')">All Resource Allocation</div>
+                    <div class="submenu-link" onclick="showPage('resource-types')">Resource Types</div>
+                </div>
+            </div>
+            
+            <div class="nav-item">
+                <div class="nav-link" onclick="toggleSubmenu('farmer')">
+                    <span class="nav-icon">👥</span>
+                    Farmer Profiles
+                    <span class="dropdown-arrow">▼</span>
+                </div>
+                <div class="submenu" id="farmer-submenu">
+                    <div class="submenu-link" onclick="showPage('all-farmer-profiles')">All Farmer Profiles</div>
+                    <div class="submenu-link" onclick="showPage('crop-types')">Crop Types</div>
+                    <div class="submenu-link" onclick="showPage('addresses')">Addresses</div>
+                </div>
+            </div>
+            
+            <div class="nav-item">
+                <div class="nav-link" onclick="showPage('market-prices')">
+                    <span class="nav-icon">💰</span>
+                    Market Prices
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <header class="header">
+            <h1 id="page-title">Dashboard</h1>
+        </header>
+
+        <div class="content-wrapper">
+            <!-- Dashboard Page -->
+            <div id="dashboard" class="page-section active">
+                <div class="stats-grid">
+                    <div class="stat-card temperature">
+                        <div class="stat-header">
+                            <div class="stat-icon">🌡️</div>
+                            <div class="stat-info">
+                                <h3>Average Temperature</h3>
+                                <div class="stat-value">26.38°C</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card humidity">
+                        <div class="stat-header">
+                            <div class="stat-icon">💧</div>
+                            <div class="stat-info">
+                                <h3>Average Humidity</h3>
+                                <div class="stat-value">55.00%</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card wind">
+                        <div class="stat-header">
+                            <div class="stat-icon">💨</div>
+                            <div class="stat-info">
+                                <h3>Average Wind Speed</h3>
+                                <div class="stat-value">10.40 km/h</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card precipitation">
+                        <div class="stat-header">
+                            <div class="stat-icon">🌧️</div>
+                            <div class="stat-info">
+                                <h3>Average Precipitation</h3>
+                                <div class="stat-value">0.00 mm</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="priorities-section">
+                    <div class="section-title">
+                        <span class="section-title-icon">📊</span>
+                        Priorities
+                    </div>
+                    <div class="priority-grid">
+                        <div class="priority-item priority-high">
+                            <div class="priority-number">3</div>
+                            <div class="priority-label">High</div>
+                        </div>
+                        <div class="priority-item priority-low">
+                            <div class="priority-number">1</div>
+                            <div class="priority-label">Low</div>
+                        </div>
+                        <div class="priority-item priority-medium">
+                            <div class="priority-number">1</div>
+                            <div class="priority-label">Medium</div>
+                        </div>
+                        <div class="priority-item priority-total">
+                            <div class="priority-number">5</div>
+                            <div class="priority-label">Total</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-links">
+                    <div class="section-title">
+                        <span class="section-title-icon">🔗</span>
+                        Quick Links
+                    </div>
+                    <div class="quick-links-grid">
+                        <div class="quick-link" onclick="showPage('all-escalation-issues')">
+                            ➕ Add New Escalation Issue
+                        </div>
+                        <div class="quick-link" onclick="showPage('all-weather-updates')">
+                            ➕ Add New Weather Update
+                        </div>
+                        <div class="quick-link" onclick="showPage('all-resource-allocation')">
+                            ➕ Add New Resource Allocation
+                        </div>
+                        <div class="quick-link" onclick="showPage('all-farmer-profiles')">
+                            ➕ Add New Farmer Profile
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-section">
+                    <div class="chart-container">
+                        <div class="chart-title">Crop Type by Land Area</div>
+                        <div class="bar-chart">
+                            <div class="bar" style="height: 65%;">
+                                <span class="bar-label">Vegetables</span>
+                            </div>
+                            <div class="bar" style="height: 60%;">
+                                <span class="bar-label">Rice</span>
+                            </div>
+                            <div class="bar" style="height: 45%;">
+                                <span class="bar-label">Fruits</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-title">Source by Price</div>
+                        <div class="bar-chart">
+                            <div class="bar" style="height: 90%; background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                                <span class="bar-label">Wholesale</span>
+                            </div>
+                            <div class="bar" style="height: 85%; background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                                <span class="bar-label">Retail</span>
+                            </div>
+                            <div class="bar" style="height: 40%; background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                                <span class="bar-label">Export</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-section">
+                    <div class="table-header">
+                        <h3>All Escalation Issues</h3>
+                        <div class="table-controls">
+                            <input type="text" class="search-input" placeholder="Search issues..." oninput="searchTable(this.value, 'dashboard-table')">
+                            <button class="btn btn-success" onclick="exportToCSV('dashboard-table', 'escalation-issues.csv')">Export CSV</button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Issue ID</th>
+                                    <th>Farm ID</th>
+                                    <th>Issue Description</th>
+                                    <th>Issue Type</th>
+                                    <th>Reported Date</th>
+                                    <th>Status</th>
+                                    <th>Resolution Details</th>
+                                    <th>Resolution Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>ES-005</td>
+                                    <td>F004</td>
+                                    <td>Fertilizer shortage issue</td>
+                                    <td><span class="status-badge status-medium">Soil Issue</span></td>
+                                    <td>27-Sep-2025 14:00:00</td>
+                                    <td><span class="status-badge status-progress">In Progress</span></td>
+                                    <td>Fertilizer supply chain improved</td>
+                                    <td>27-Sep-2025 16:00:00</td>
+                                </tr>
+                                <tr>
+                                    <td>ES-004</td>
+                                    <td>F002</td>
+                                    <td>Pest infestation issue</td>
+                                    <td><span class="status-badge status-low">Disease</span></td>
+                                    <td>27-Sep-2025 13:00:00</td>
+                                    <td><span class="status-badge status-resolved">Resolved</span></td>
+                                    <td>Organic pest control methods used</td>
+                                    <td>27-Sep-2025 15:00:00</td>
+                                </tr>
+                                <tr>
+                                    <td>ES-003</td>
+                                    <td>F001</td>
+                                    <td>Water scarcity issue</td>
+                                    <td><span class="status-badge status-high">Water Shortage</span></td>
+                                    <td>27-Sep-2025 12:00:00</td>
+                                    <td><span class="status-badge status-progress">In Progress</span></td>
+                                    <td>Water harvesting system installed</td>
+                                    <td>27-Sep-2025 14:00:00</td>
+                                </tr>
+                                <tr>
+                                    <td>ES-002</td>
+                                    <td>F003</td>
+                                    <td>Soil erosion issue</td>
+                                    <td><span class="status-badge status-high">Water Shortage</span></td>
+                                    <td>27-Sep-2025 11:00:00</td>
+                                    <td><span class="status-badge status-progress">In Progress</span></td>
+                                    <td>Soil conservation measures taken</td>
+                                    <td>27-Sep-2025 13:00:00</td>
+                                </tr>
+                                <tr>
+                                    <td>ES-001</td>
+                                    <td>F004</td>
+                                    <td>Crop damage due to pests</td>
+                                    <td><span class="status-badge status-high">Water Shortage</span></td>
+                                    <td>27-Sep-2025 10:00:00</td>
+                                    <td><span class="status-badge status-open">Open</span></td>
+                                    <td>Pesticide application done</td>
+                                    <td>27-Sep-2025 12:00:00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Escalation Issues Page -->
+            <div id="all-escalation-issues" class="page-section">
+                <div class="data-section">
+                    <div class="table-header">
+                        <h3>All Escalation Issues</h3>
+                        <div class="table-controls">
+                            <input type="text" class="search-input" placeholder="Search issues..." oninput="searchTable(this.value, 'escalation-table')">
+                            <button class="btn btn-success" onclick="exportToCSV('escalation-table', 'all-escalation-issues.csv')">Export CSV</button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="escalation-table">
+                            <thead>
+                                <tr>
+                                    <th>Issue ID</th>
+                                    <th>Farm ID</th>
+                                    <th>Issue Description</th>
+                                    <th>Issue Type</th>
+                                    <th>Reported Date</th>
+                                    <th>Status</th>
+                                    <th>Resolution Details</th>
+                                    <th>Resolution Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>ES-005</td>
+                                    <td>F004</td>
+                                    <td>Fertilizer shortage issue</td>
+                                    <td><span class="status-badge status-medium">Soil Issue</span></td>
+                                    <td>27-Sep-2025 14:00:00</td>
+                                    <td><span class="status-badge status-progress">In Progress</span></td>
+                                    <td>Fertilizer supply chain improved</td>
+                                    <td>27-Sep-2025 16:00:00</td>
+                                </tr>
+                                <tr>
+                                    <td>ES-004</td>
+                                    <td>F002</td>
+                                    <td>Pest infestation issue</td>
+                                    <td><span class="status-badge status-low">Disease</span></td>
+                                    <td>27-Sep-2025 13:00:00</td>
+                                    <td><span class="status-badge status-resolved">Resolved</span></td>
+                                    <td>Organic pest control methods used</td>
+                                    <td>27-Sep-2025 15:00:00</td>
+                                </tr>
+                                <tr>
+                                    <td>ES-003</td>
+                                    <td>F001</td>
+                                    <td>Water scarcity issue</td>
+                                    <td><span class="status-badge status-high">Water Shortage</span></td>
+                                    <td>27-Sep-2025 12:00:00</td>
+                                    <td><span class="status-badge status-progress">In Progress</span></td>
+                                    <td>Water harvesting system installed</td>
+                                    <td>27-Sep-2025 14:00:00</td>
+                                </tr>
+                                <tr>
+                                    <td>ES-002</td>
+                                    <td>F003</td>
+                                    <td>Soil erosion issue</td>
+                                    <td><span class="status-badge status-high">Water Shortage</span></td>
+                                    <td>27-Sep-2025 11:00:00</td>
+                                    <td><span class="status-badge status-progress">In Progress</span></td>
+                                    <td>Soil conservation measures taken</td>
+                                    <td>27-Sep-2025 13:00:00</td>
+                                </tr>
+                                <tr>
+                                    <td>ES-001</td>
+                                    <td>F004</td>
+                                    <td>Crop damage due to pests</td>
+                                    <td><span class="status-badge status-high">Water Shortage</span></td>
+                                    <td>27-Sep-2025 10:00:00</td>
+                                    <td><span class="status-badge status-open">Open</span></td>
+                                    <td>Pesticide application done</td>
+                                    <td>27-Sep-2025 12:00:00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Issue Types Page -->
+            <div id="issue-types" class="page-section">
+                <div class="issue-types-grid">
+                    <div class="type-card pest">
+                        <div class="type-header">
+                            <div class="type-title">
+                                <span class="type-icon">🐛</span>
+                                Pest Infestation
+                            </div>
+                        </div>
+                        <div class="type-content">
+                            <div class="empty-state">
+                                <div class="empty-icon">📋</div>
+                                <div class="empty-text">No Records in Pest Infestation</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="type-card disease">
+                        <div class="type-header">
+                            <div class="type-title">
+                                <span class="type-icon">🦠</span>
+                                Disease
+                            </div>
+                        </div>
+                        <div class="type-content">
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">ES-004</div>
+                                    <div class="item-desc">Crop Protection Expert</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="type-card soil">
+                        <div class="type-header">
+                            <div class="type-title">
+                                <span class="type-icon">🌱</span>
+                                Soil Issue
+                            </div>
+                        </div>
+                        <div class="type-content">
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">ES-005</div>
+                                    <div class="item-desc">Supply Chain Manager</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="type-card water">
+                        <div class="type-header">
+                            <div class="type-title">
+                                <span class="type-icon">💧</span>
+                                Water Shortage
+                            </div>
+                        </div>
+                        <div class="type-content">
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">ES-001</div>
+                                    <div class="item-desc">Farmer Support</div>
+                                </div>
+                            </div>
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">ES-002</div>
+                                    <div class="item-desc">Agricultural Engineer</div>
+                                </div>
+                            </div>
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">ES-003</div>
+                                    <div class="item-desc">Irrigation Specialist</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Weather Updates Page -->
+            <div id="all-weather-updates" class="page-section">
+                <div class="data-section">
+                    <div class="table-header">
+                        <h3>All Weather Updates</h3>
+                        <div class="table-controls">
+                            <input type="text" class="search-input" placeholder="Search weather updates..." oninput="searchTable(this.value, 'weather-table')">
+                            <button class="btn btn-success" onclick="exportToCSV('weather-table', 'weather-updates.csv')">Export CSV</button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="weather-table">
+                            <thead>
+                                <tr>
+                                    <th>Update ID</th>
+                                    <th>Location</th>
+                                    <th>Date</th>
+                                    <th>Weather</th>
+                                    <th>Temperature (°C)</th>
+                                    <th>Humidity (%)</th>
+                                    <th>Wind Speed (km/h)</th>
+                                    <th>Precipitation (mm)</th>
+                                    <th>Advice</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>U005</td>
+                                    <td>Wayanad</td>
+                                    <td>27-Sep-2025</td>
+                                    <td><span class="status-badge status-resolved">Sunny</span></td>
+                                    <td>26.50</td>
+                                    <td>52.00</td>
+                                    <td>11.40</td>
+                                    <td>0.00</td>
+                                    <td>Sunny with a gentle breeze</td>
+                                </tr>
+                                <tr>
+                                    <td>U004</td>
+                                    <td>Wayanad</td>
+                                    <td>27-Sep-2025</td>
+                                    <td><span class="status-badge status-high">Rainy</span></td>
+                                    <td>25.90</td>
+                                    <td>58.00</td>
+                                    <td>9.80</td>
+                                    <td>0.00</td>
+                                    <td>Partly cloudy with a high of 27</td>
+                                </tr>
+                                <tr>
+                                    <td>U003</td>
+                                    <td>Wayanad</td>
+                                    <td>27-Sep-2025</td>
+                                    <td><span class="status-badge status-high">Rainy</span></td>
+                                    <td>27.20</td>
+                                    <td>50.00</td>
+                                    <td>12.10</td>
+                                    <td>0.00</td>
+                                    <td>Sunny with a high chance of clear skies</td>
+                                </tr>
+                                <tr>
+                                    <td>U002</td>
+                                    <td>Pathanamthitta</td>
+                                    <td>27-Sep-2025</td>
+                                    <td><span class="status-badge status-high">Rainy</span></td>
+                                    <td>26.80</td>
+                                    <td>55.00</td>
+                                    <td>8.50</td>
+                                    <td>0.00</td>
+                                    <td>Enjoy the warm weather</td>
+                                </tr>
+                                <tr>
+                                    <td>U001</td>
+                                    <td>Wayanad</td>
+                                    <td>27-Sep-2025</td>
+                                    <td><span class="status-badge status-high">Rainy</span></td>
+                                    <td>25.50</td>
+                                    <td>60.00</td>
+                                    <td>10.20</td>
+                                    <td>0.00</td>
+                                    <td>Be prepared for a sunny day</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weather Types Page -->
+            <div id="weather-types" class="page-section">
+                <div class="weather-types-grid">
+                    <div class="type-card water">
+                        <div class="type-header">
+                            <div class="type-title">
+                                <span class="type-icon">🌧️</span>
+                                Rainy
+                            </div>
+                        </div>
+                        <div class="type-content">
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">U001</div>
+                                    <div class="item-desc">Wayanad</div>
+                                </div>
+                            </div>
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">U002</div>
+                                    <div class="item-desc">Pathanamthitta</div>
+                                </div>
+                            </div>
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">U003</div>
+                                    <div class="item-desc">Wayanad</div>
+                                </div>
+                            </div>
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">U004</div>
+                                    <div class="item-desc">Wayanad</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="type-card pest">
+                        <div class="type-header">
+                            <div class="type-title">
+                                <span class="type-icon">⛈️</span>
+                                Stormy
+                            </div>
+                        </div>
+                        <div class="type-content">
+                            <div class="empty-state">
+                                <div class="empty-icon">📋</div>
+                                <div class="empty-text">No Records in Stormy</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="type-card disease">
+                        <div class="type-header">
+                            <div class="type-title">
+                                <span class="type-icon">☁️</span>
+                                Cloudy
+                            </div>
+                        </div>
+                        <div class="type-content">
+                            <div class="empty-state">
+                                <div class="empty-icon">📋</div>
+                                <div class="empty-text">No Records in Cloudy</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="type-card soil">
+                        <div class="type-header">
+                            <div class="type-title">
+                                <span class="type-icon">☀️</span>
+                                Sunny
+                            </div>
+                        </div>
+                        <div class="type-content">
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">U005</div>
+                                    <div class="item-desc">Wayanad</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Resource Allocation Page -->
+            <div id="all-resource-allocation" class="page-section">
+                <div class="data-section">
+                    <div class="table-header">
+                        <h3>All Resource Allocation</h3>
+                        <div class="table-controls">
+                            <input type="text" class="search-input" placeholder="Search resources..." oninput="searchTable(this.value, 'resource-table')">
+                            <button class="btn btn-success" onclick="exportToCSV('resource-table', 'resource-allocation.csv')">Export CSV</button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="resource-table">
+                            <thead>
+                                <tr>
+                                    <th>Resource ID</th>
+                                    <th>Resource Type</th>
+                                    <th>Farm ID</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Allocated Date</th>
+                                    <th>Status</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>R001</td>
+                                    <td>Fertilizer</td>
+                                    <td>F001</td>
+                                    <td>500</td>
+                                    <td>kg</td>
+                                    <td>27-Sep-2025</td>
+                                    <td><span class="status-badge status-resolved">Delivered</span></td>
+                                    <td>Organic fertilizer for wheat crop</td>
+                                </tr>
+                                <tr>
+                                    <td>R002</td>
+                                    <td>Seeds</td>
+                                    <td>F002</td>
+                                    <td>25</td>
+                                    <td>kg</td>
+                                    <td>26-Sep-2025</td>
+                                    <td><span class="status-badge status-progress">In Transit</span></td>
+                                    <td>High yield wheat seeds</td>
+                                </tr>
+                                <tr>
+                                    <td>R003</td>
+                                    <td>Pesticide</td>
+                                    <td>F003</td>
+                                    <td>10</td>
+                                    <td>liters</td>
+                                    <td>25-Sep-2025</td>
+                                    <td><span class="status-badge status-resolved">Delivered</span></td>
+                                    <td>Organic pesticide for vegetable crops</td>
+                                </tr>
+                                <tr>
+                                    <td>R004</td>
+                                    <td>Equipment</td>
+                                    <td>F004</td>
+                                    <td>1</td>
+                                    <td>unit</td>
+                                    <td>24-Sep-2025</td>
+                                    <td><span class="status-badge status-open">Pending</span></td>
+                                    <td>Irrigation pump for fruit orchard</td>
+                                </tr>
+                                <tr>
+                                    <td>R005</td>
+                                    <td>Fertilizer</td>
+                                    <td>F005</td>
+                                    <td>300</td>
+                                    <td>kg</td>
+                                    <td>23-Sep-2025</td>
+                                    <td><span class="status-badge status-resolved">Delivered</span></td>
+                                    <td>NPK fertilizer for rice paddy</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resource Types Page -->
+            <div id="resource-types" class="page-section">
+                <div class="issue-types-grid">
+                    <div class="type-card soil">
+                        <div class="type-header">
+                            <div class="type-title">
+                                <span class="type-icon">🌾</span>
+                                Fertilizer
+                            </div>
+                        </div>
+                        <div class="type-content">
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">R001</div>
+                                    <div class="item-desc">Farm F001 - 500 kg</div>
+                                </div>
+                            </div>
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">R005</div>
+                                    <div class="item-desc">Farm F005 - 300 kg</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="type-card pest">
+                        <div class="type-header">
+                            <div class="type-title">
+                                <span class="type-icon">🌱</span>
+                                Seeds
+                            </div>
+                        </div>
+                        <div class="type-content">
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">R002</div>
+                                    <div class="item-desc">Farm F002 - 25 kg</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="type-card disease">
+                        <div class="type-header">
+                            <div class="type-title">
+                                <span class="type-icon">🧪</span>
+                                Pesticide
+                            </div>
+                        </div>
+                        <div class="type-content">
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">R003</div>
+                                    <div class="item-desc">Farm F003 - 10 liters</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="type-card water">
+                        <div class="type-header">
+                            <div class="type-title">
+                                <span class="type-icon">⚙️</span>
+                                Equipment
+                            </div>
+                        </div>
+                        <div class="type-content">
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">R004</div>
+                                    <div class="item-desc">Farm F004 - 1 unit</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Farmer Profiles Page -->
+            <div id="all-farmer-profiles" class="page-section">
+                <div class="data-section">
+                    <div class="table-header">
+                        <h3>All Farmer Profiles</h3>
+                        <div class="table-controls">
+                            <input type="text" class="search-input" placeholder="Search farmers..." oninput="searchTable(this.value, 'farmer-table')">
+                            <button class="btn btn-success" onclick="exportToCSV('farmer-table', 'farmer-profiles.csv')">Export CSV</button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="farmer-table">
+                            <thead>
+                                <tr>
+                                    <th>Farmer Name</th>
+                                    <th>Farm ID</th>
+                                    <th>Address</th>
+                                    <th>Phone Number</th>
+                                    <th>Email</th>
+                                    <th>Crop Type</th>
+                                    <th>Land Area (ha)</th>
+                                    <th>Location</th>
+                                    <th>Village</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Michael Paul</td>
+                                    <td>F005</td>
+                                    <td>📍 Ernakulam, Kerala</td>
+                                    <td>+18883684327</td>
+                                    <td>michaelpaul@gmail.com</td>
+                                    <td><span class="crop-badge crop-rice">Rice</span></td>
+                                    <td>11.80</td>
+                                    <td>Thrissur</td>
+                                    <td>Chavakkad</td>
+                                    <td>Market leader in organic rice</td>
+                                </tr>
+                                <tr>
+                                    <td>Sarah Jacob</td>
+                                    <td>F004</td>
+                                    <td>📍 Idukki, Kerala</td>
+                                    <td>+19165755307</td>
+                                    <td>sarahjacob@gmail.com</td>
+                                    <td><span class="crop-badge crop-fruits">Fruits</span></td>
+                                    <td>9.50</td>
+                                    <td>Pathanamthitta</td>
+                                    <td>Ranni</td>
+                                    <td>Farm focused on sustainable farming</td>
+                                </tr>
+                                <tr>
+                                    <td>David Mathew</td>
+                                    <td>F003</td>
+                                    <td>📍 Kozhikode, Kerala</td>
+                                    <td>+18579526797</td>
+                                    <td>davidmathew@gmail.com</td>
+                                    <td><span class="crop-badge crop-vegetables">Vegetables</span></td>
+                                    <td>12.10</td>
+                                    <td>Malappuram</td>
+                                    <td>Perambra</td>
+                                    <td>Fertilizer shortage resolved</td>
+                                </tr>
+                                <tr>
+                                    <td>Emily George</td>
+                                    <td>F002</td>
+                                    <td>📍 Thrissur, Kerala</td>
+                                    <td>+18014087714</td>
+                                    <td>emilygeorge@gmail.com</td>
+                                    <td><span class="crop-badge crop-wheat">Wheat</span></td>
+                                    <td>8.20</td>
+                                    <td>Palakkad</td>
+                                    <td>Puthukad</td>
+                                    <td>Weather monitoring active</td>
+                                </tr>
+                                <tr>
+                                    <td>John Thomas</td>
+                                    <td>F001</td>
+                                    <td>📍 Kerala, India</td>
+                                    <td>+17019161948</td>
+                                    <td>johnthomas@gmail.com</td>
+                                    <td><span class="crop-badge crop-wheat">Wheat</span></td>
+                                    <td>10.50</td>
+                                    <td>Wayanad</td>
+                                    <td>Kallody</td>
+                                    <td>Crop season planning in progress</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crop Types Page -->
+            <div id="crop-types" class="page-section">
+                <div class="issue-types-grid">
+                    <div class="type-card pest">
+                        <div class="type-header">
+                            <div class="type-title">
+                                <span class="type-icon">🥕</span>
+                                Vegetables
+                            </div>
+                        </div>
+                        <div class="type-content">
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">David Mathew</div>
+                                    <div class="item-desc">F003</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="type-card water">
+                        <div class="type-header">
+                            <div class="type-title">
+                                <span class="type-icon">🌽</span>
+                                Corn
+                            </div>
+                        </div>
+                        <div class="type-content">
+                            <div class="empty-state">
+                                <div class="empty-icon">📋</div>
+                                <div class="empty-text">No Records in Corn</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="type-card soil">
+                        <div class="type-header">
+                            <div class="type-title">
+                                <span class="type-icon">🌾</span>
+                                Wheat
+                            </div>
+                        </div>
+                        <div class="type-content">
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">John Thomas</div>
+                                    <div class="item-desc">F001</div>
+                                </div>
+                            </div>
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">Emily George</div>
+                                    <div class="item-desc">F002</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="type-card disease">
+                        <div class="type-header">
+                            <div class="type-title">
+                                <span class="type-icon">🌾</span>
+                                Rice
+                            </div>
+                        </div>
+                        <div class="type-content">
+                            <div class="type-item">
+                                <div>
+                                    <div class="item-id">Michael Paul</div>
+                                    <div class="item-desc">F005</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Addresses Page -->
+            <div id="addresses" class="page-section">
+                <div class="data-section">
+                    <div class="table-header">
+                        <h3>Addresses</h3>
+                        <div class="table-controls">
+                            <input type="text" class="search-input" placeholder="Search Location..." style="width: 300px;">
+                            <button class="btn btn-primary" onclick="zoomToAllMarkers()">🗺️ View All</button>
+                            <button class="btn btn-success" onclick="toggleMapView()">🌐 Switch View</button>
+                        </div>
+                    </div>
+                    <div class="map-container" id="interactive-map">
+                        <!-- Map Background -->
+                        <div class="map-background">
+                            <svg width="100%" height="100%" viewBox="0 0 800 600" style="position: absolute; top: 0; left: 0;">
+                                <!-- India outline -->
+                                <path d="M200 50 L600 50 L650 100 L680 150 L700 200 L720 250 L700 300 L680 350 L650 400 L600 450 L550 480 L500 500 L450 520 L400 530 L350 540 L300 545 L250 540 L200 530 L150 515 L120 490 L100 460 L90 420 L85 380 L90 340 L100 300 L120 260 L140 220 L160 180 L180 140 L200 100 Z" 
+                                      fill="#e8f4fd" stroke="#74b9ff" stroke-width="2"/>
+                                
+                                <!-- Kerala state highlight -->
+                                <path d="M150 380 L200 390 L220 420 L210 450 L190 480 L160 490 L140 485 L125 470 L120 450 L125 430 L135 410 L145 390 Z" 
+                                      fill="#d4edda" stroke="#28a745" stroke-width="3"/>
+                                
+                                <!-- Ocean -->
+                                <path d="M0 300 L150 380 L140 485 L120 520 L100 550 L0 600 Z" 
+                                      fill="#a8d8ff" opacity="0.6"/>
+                            </svg>
+                            
+                            <!-- State Labels -->
+                            <div class="map-label" style="position: absolute; top: 15%; left: 45%; font-size: 12px; color: #666;">Punjab</div>
+                            <div class="map-label" style="position: absolute; top: 20%; left: 55%; font-size: 12px; color: #666;">Haryana</div>
+                            <div class="map-label" style="position: absolute; top: 25%; left: 25%; font-size: 12px; color: #666;">Rajasthan</div>
+                            <div class="map-label" style="position: absolute; top: 30%; left: 45%; font-size: 12px; color: #666;">Uttar Pradesh</div>
+                            <div class="map-label" style="position: absolute; top: 35%; left: 60%; font-size: 12px; color: #666;">Bihar</div>
+                            <div class="map-label" style="position: absolute; top: 40%; left: 70%; font-size: 12px; color: #666;">West Bengal</div>
+                            <div class="map-label" style="position: absolute; top: 45%; left: 35%; font-size: 12px; color: #666;">Maharashtra</div>
+                            <div class="map-label" style="position: absolute; top: 55%; left: 45%; font-size: 12px; color: #666;">Karnataka</div>
+                            <div class="map-label" style="position: absolute; top: 65%; left: 55%; font-size: 12px; color: #666;">Tamil Nadu</div>
+                            <div class="map-label" style="position: absolute; top: 70%; left: 25%; font-size: 14px; color: #28a745; font-weight: bold;">KERALA</div>
+                        </div>
+
+                        <!-- Interactive Farmer Markers -->
+                        <div class="farmer-marker active" 
+                             style="top: 58%; left: 28%;" 
+                             data-farmer="John Thomas" 
+                             data-location="Wayanad" 
+                             data-crop="Wheat"
+                             data-area="10.50 ha"
+                             onclick="showFarmerInfo(this)">
+                            <div class="marker-dot wheat-marker"></div>
+                            <div class="marker-pulse"></div>
+                        </div>
+
+                        <div class="farmer-marker" 
+                             style="top: 65%; left: 35%;" 
+                             data-farmer="Emily George" 
+                             data-location="Palakkad" 
+                             data-crop="Wheat"
+                             data-area="8.20 ha"
+                             onclick="showFarmerInfo(this)">
+                            <div class="marker-dot wheat-marker"></div>
+                            <div class="marker-pulse"></div>
+                        </div>
+
+                        <div class="farmer-marker" 
+                             style="top: 55%; left: 22%;" 
+                             data-farmer="David Mathew" 
+                             data-location="Malappuram" 
+                             data-crop="Vegetables"
+                             data-area="12.10 ha"
+                             onclick="showFarmerInfo(this)">
+                            <div class="marker-dot vegetables-marker"></div>
+                            <div class="marker-pulse"></div>
+                        </div>
+
+                        <div class="farmer-marker" 
+                             style="top: 72%; left: 32%;" 
+                             data-farmer="Sarah Jacob" 
+                             data-location="Pathanamthitta" 
+                             data-crop="Fruits"
+                             data-area="9.50 ha"
+                             onclick="showFarmerInfo(this)">
+                            <div class="marker-dot fruits-marker"></div>
+                            <div class="marker-pulse"></div>
+                        </div>
+
+                        <div class="farmer-marker" 
+                             style="top: 60%; left: 40%;" 
+                             data-farmer="Michael Paul" 
+                             data-location="Thrissur" 
+                             data-crop="Rice"
+                             data-area="11.80 ha"
+                             onclick="showFarmerInfo(this)">
+                            <div class="marker-dot rice-marker"></div>
+                            <div class="marker-pulse"></div>
+                        </div>
+
+                        <!-- Map Controls -->
+                        <div class="map-controls">
+                            <button class="map-control-btn" onclick="zoomIn()" title="Zoom In">➕</button>
+                            <button class="map-control-btn" onclick="zoomOut()" title="Zoom Out">➖</button>
+                            <button class="map-control-btn" onclick="centerMap()" title="Center Map">🎯</button>
+                        </div>
+
+                        <!-- Legend -->
+                        <div class="map-legend">
+                            <div class="legend-title">Crop Types</div>
+                            <div class="legend-item">
+                                <div class="legend-dot wheat-marker"></div>
+                                <span>Wheat</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-dot rice-marker"></div>
+                                <span>Rice</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-dot vegetables-marker"></div>
+                                <span>Vegetables</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-dot fruits-marker"></div>
+                                <span>Fruits</span>
+                            </div>
+                        </div>
+
+                        <!-- Farmer Info Panel -->
+                        <div class="farmer-info-panel" id="farmer-info-panel" style="display: none;">
+                            <div class="info-header">
+                                <h4 id="farmer-name">Farmer Name</h4>
+                                <button class="close-btn" onclick="closeFarmerInfo()">✕</button>
+                            </div>
+                            <div class="info-content">
+                                <div class="info-row">
+                                    <span class="info-label">📍 Location:</span>
+                                    <span id="farmer-location">Location</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">🌾 Crop:</span>
+                                    <span id="farmer-crop">Crop</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">📐 Area:</span>
+                                    <span id="farmer-area">Area</span>
+                                </div>
+                                <div class="info-actions">
+                                    <button class="btn btn-primary btn-small" onclick="viewFarmerProfile()">View Profile</button>
+                                    <button class="btn btn-success btn-small" onclick="contactFarmer()">Contact</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Market Prices Page -->
+            <div id="market-prices" class="page-section">
+                <div class="data-section">
+                    <div class="table-header">
+                        <h3>All Market Prices</h3>
+                        <div class="table-controls">
+                            <input type="text" class="search-input" placeholder="Search prices..." oninput="searchTable(this.value, 'market-table')">
+                            <button class="btn btn-success" onclick="exportToCSV('market-table', 'market-prices.csv')">Export CSV</button>
+                            <button class="btn btn-primary" onclick="toggleSummary()" id="summary-toggle">📊 Show Summary</button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="market-table">
+                            <thead>
+                                <tr>
+                                    <th>Price ID</th>
+                                    <th>Crop Type</th>
+                                    <th>Date</th>
+                                    <th>Price</th>
+                                    <th>Source</th>
+                                    <th>Region</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>MP005</td>
+                                    <td>Vegetables</td>
+                                    <td>27-Sep-2025</td>
+                                    <td>$ 14.00</td>
+                                    <td>Retail</td>
+                                    <td>Kerala</td>
+                                    <td>Good market conditions</td>
+                                </tr>
+                                <tr>
+                                    <td>MP004</td>
+                                    <td>Rice</td>
+                                    <td>27-Sep-2025</td>
+                                    <td>$ 11.00</td>
+                                    <td>Wholesale</td>
+                                    <td>Kerala</td>
+                                    <td>Fresh produce available</td>
+                                </tr>
+                                <tr>
+                                    <td>MP003</td>
+                                    <td>Wheat</td>
+                                    <td>27-Sep-2025</td>
+                                    <td>$ 10.75</td>
+                                    <td>Export</td>
+                                    <td>Kerala</td>
+                                    <td>Exporting to Middle East</td>
+                                </tr>
+                                <tr>
+                                    <td>MP002</td>
+                                    <td>Fruits</td>
+                                    <td>27-Sep-2025</td>
+                                    <td>$ 15.25</td>
+                                    <td>Retail</td>
+                                    <td>Kerala</td>
+                                    <td>High demand for vegetables</td>
+                                </tr>
+                                <tr>
+                                    <td>MP001</td>
+                                    <td>Rice</td>
+                                    <td>27-Sep-2025</td>
+                                    <td>$ 12.50</td>
+                                    <td>Wholesale</td>
+                                    <td>Kerala</td>
+                                    <td>Good quality produce</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="market-summary" id="market-summary" style="display: none;">
+                        <div class="summary-title">📊 Summary</div>
+                        <div class="summary-grid">
+                            <div class="summary-item">
+                                <span class="summary-label">Price</span>
+                                <span></span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Minimum</span>
+                                <span class="summary-value">$ 10.75</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Maximum</span>
+                                <span class="summary-value">$ 15.25</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Average</span>
+                                <span class="summary-value">$ 12.70</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Total</span>
+                                <span class="summary-value">$ 63.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Page navigation functions
+        function showPage(pageId) {
+            // Hide all page sections
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show selected page
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+
+            // Update page title
+            const pageTitles = {
+                'dashboard': 'Dashboard',
+                'all-escalation-issues': 'All Escalation Issues',
+                'issue-types': 'Issue Types',
+                'all-weather-updates': 'All Weather Updates',
+                'weather-types': 'Weather Types',
+                'all-resource-allocation': 'All Resource Allocation',
+                'resource-types': 'Resource Types',
+                'all-farmer-profiles': 'All Farmer Profiles',
+                'crop-types': 'Crop Types',
+                'addresses': 'Addresses',
+                'market-prices': 'All Market Prices'
+            };
+
+            document.getElementById('page-title').textContent = pageTitles[pageId] || 'Dashboard';
+
+            // Update navigation active states
+            document.querySelectorAll('.nav-link, .submenu-link').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Find and activate appropriate navigation item
+            if (pageId === 'dashboard') {
+                document.querySelector('.nav-link[onclick="showPage(\'dashboard\')"]').classList.add('active');
+            } else {
+                const submenuLink = document.querySelector(`.submenu-link[onclick="showPage('${pageId}')"]`);
+                if (submenuLink) {
+                    submenuLink.classList.add('active');
+                }
+            }
+
+            // Close mobile menu if open
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        }
+
+        // Submenu toggle function
+        function toggleSubmenu(menuId) {
+            const submenu = document.getElementById(menuId + '-submenu');
+            const arrow = document.querySelector(`[onclick="toggleSubmenu('${menuId}')"] .dropdown-arrow`);
+            
+            if (submenu && arrow) {
+                // Close all other submenus
+                document.querySelectorAll('.submenu').forEach(sub => {
+                    if (sub !== submenu) {
+                        sub.classList.remove('show');
+                    }
+                });
+                
+                document.querySelectorAll('.dropdown-arrow').forEach(arr => {
+                    if (arr !== arrow) {
+                        arr.classList.remove('rotated');
+                    }
+                });
+
+                // Toggle current submenu
+                submenu.classList.toggle('show');
+                arrow.classList.toggle('rotated');
+            }
+        }
+
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Search table function
+        function searchTable(searchTerm, tableId) {
+            const table = document.getElementById(tableId);
+            const tbody = table.querySelector('tbody');
+            const rows = tbody.querySelectorAll('tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm.toLowerCase()) || searchTerm === '') {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Export to CSV function
+        function exportToCSV(tableId, filename) {
+            const table = document.getElementById(tableId);
+            const rows = table.querySelectorAll('tr');
+            let csvContent = '';
+
+            rows.forEach(row => {
+                const cols = row.querySelectorAll('th, td');
+                const rowData = Array.from(cols).map(col => {
+                    let text = col.textContent.replace(/\s+/g, ' ').trim();
+                    if (text.includes(',')) {
+                        text = `"${text}"`;
+                    }
+                    return text;
+                }).join(',');
+                csvContent += rowData + '\n';
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Toggle market summary
+        function toggleSummary() {
+            const summary = document.getElementById('market-summary');
+            const toggle = document.getElementById('summary-toggle');
+            
+            if (summary.style.display === 'none') {
+                summary.style.display = 'block';
+                toggle.textContent = '📊 Hide Summary';
+            } else {
+                summary.style.display = 'none';
+                toggle.textContent = '📊 Show Summary';
+            }
+        }
+
+        // Show notification function
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 25px;
+                background: ${type === 'success' ? '#27ae60' : type === 'error' ? '#e74c3c' : type === 'warning' ? '#f39c12' : '#3498db'};
+                color: white;
+                border-radius: 8px;
+                z-index: 1001;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                font-weight: 500;
+                animation: slideInRight 0.3s ease-out;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease-out';
+                setTimeout(() => {
+                    if (document.body.contains(notification)) {
+                        document.body.removeChild(notification);
+                    }
+                }, 300);
+            }, 4000);
+        }
+
+        // Update dashboard stats (simulation)
+        function updateStats() {
+            const stats = [
+                { selector: '.temperature .stat-value', base: 26.38, suffix: '°C', variation: 2 },
+                { selector: '.humidity .stat-value', base: 55.00, suffix: '%', variation: 5 },
+                { selector: '.wind .stat-value', base: 10.40, suffix: ' km/h', variation: 3 },
+                { selector: '.precipitation .stat-value', base: 0.00, suffix: ' mm', variation: 0.5 }
+            ];
+
+            stats.forEach(stat => {
+                const element = document.querySelector(stat.selector);
+                if (element) {
+                    const variation = (Math.random() - 0.5) * stat.variation;
+                    const newValue = Math.max(0, stat.base + variation);
+                    element.textContent = newValue.toFixed(2) + stat.suffix;
+                }
+            });
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show welcome notification
+            setTimeout(() => {
+                showNotification('Welcome to AgriSakha - Farmer Support System!', 'success');
+            }, 1000);
+
+            // Update stats every 30 seconds
+            setInterval(updateStats, 30000);
+
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.nav-item')) {
+                    document.querySelectorAll('.submenu').forEach(submenu => {
+                        submenu.classList.remove('show');
+                    });
+                    document.querySelectorAll('.dropdown-arrow').forEach(arrow => {
+                        arrow.classList.remove('rotated');
+                    });
+                }
+            });
+
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', function(e) {
+                const sidebar = document.getElementById('sidebar');
+                const menuBtn = document.querySelector('.mobile-menu-btn');
+                
+                if (window.innerWidth <= 768 && 
+                    !sidebar.contains(e.target) && 
+                    !menuBtn.contains(e.target) &&
+                    sidebar.classList.contains('open')) {
+                    sidebar.classList.remove('open');
+                }
+            });
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        });
+
+        // Map interaction functions
+        let currentZoom = 1;
+        let selectedFarmer = null;
+
+        function showFarmerInfo(marker) {
+            // Remove active class from all markers
+            document.querySelectorAll('.farmer-marker').forEach(m => {
+                m.classList.remove('active');
+            });
+            
+            // Add active class to clicked marker
+            marker.classList.add('active');
+            
+            // Get farmer data
+            const farmerName = marker.dataset.farmer;
+            const location = marker.dataset.location;
+            const crop = marker.dataset.crop;
+            const area = marker.dataset.area;
+            
+            // Update info panel
+            document.getElementById('farmer-name').textContent = farmerName;
+            document.getElementById('farmer-location').textContent = location;
+            document.getElementById('farmer-crop').textContent = crop;
+            document.getElementById('farmer-area').textContent = area;
+            
+            // Show info panel
+            document.getElementById('farmer-info-panel').style.display = 'block';
+            selectedFarmer = marker;
+        }
+
+        function closeFarmerInfo() {
+            document.getElementById('farmer-info-panel').style.display = 'none';
+            if (selectedFarmer) {
+                selectedFarmer.classList.remove('active');
+                selectedFarmer = null;
+            }
+        }
+
+        function viewFarmerProfile() {
+            if (selectedFarmer) {
+                showNotification('Opening farmer profile...', 'info');
+                showPage('all-farmer-profiles');
+            }
+        }
+
+        function contactFarmer() {
+            if (selectedFarmer) {
+                showNotification('Opening contact details...', 'info');
+            }
+        }
+
+        function zoomIn() {
+            if (currentZoom < 2) {
+                currentZoom += 0.5;
+                const mapContainer = document.getElementById('interactive-map');
+                mapContainer.style.transform = `scale(${currentZoom})`;
+                showNotification('Zoomed in', 'info');
+            }
+        }
+
+        function zoomOut() {
+            if (currentZoom > 0.5) {
+                currentZoom -= 0.5;
+                const mapContainer = document.getElementById('interactive-map');
+                mapContainer.style.transform = `scale(${currentZoom})`;
+                showNotification('Zoomed out', 'info');
+            }
+        }
+
+        function centerMap() {
+            currentZoom = 1;
+            const mapContainer = document.getElementById('interactive-map');
+            mapContainer.style.transform = 'scale(1)';
+            showNotification('Map centered', 'info');
+        }
+
+        function zoomToAllMarkers() {
+            centerMap();
+            showNotification('Showing all farmer locations', 'success');
+        }
+
+        function toggleMapView() {
+            const mapContainer = document.getElementById('interactive-map');
+            const isCurrentlyDark = mapContainer.style.filter === 'invert(1)';
+            
+            if (isCurrentlyDark) {
+                mapContainer.style.filter = 'none';
+                showNotification('Switched to normal view', 'info');
+            } else {
+                mapContainer.style.filter = 'invert(1)';
+                showNotification('Switched to dark view', 'info');
+            }
+        }
+
+        // Close farmer info when clicking outside
+        document.addEventListener('click', function(e) {
+            const panel = document.getElementById('farmer-info-panel');
+            const markers = document.querySelectorAll('.farmer-marker');
+            
+            if (panel && panel.style.display === 'block') {
+                let clickedOnMarker = false;
+                markers.forEach(marker => {
+                    if (marker.contains(e.target)) {
+                        clickedOnMarker = true;
+                    }
+                });
+                
+                if (!panel.contains(e.target) && !clickedOnMarker) {
+                    closeFarmerInfo();
+                }
+            }
+        });
+
+        // Search functionality for the map
+        function searchLocation() {
+            const searchInput = document.querySelector('#addresses .search-input');
+            const searchTerm = searchInput.value.toLowerCase();
+            const markers = document.querySelectorAll('.farmer-marker');
+            
+            let foundMarker = null;
+            markers.forEach(marker => {
+                const location = marker.dataset.location.toLowerCase();
+                const farmer = marker.dataset.farmer.toLowerCase();
+                
+                if (location.includes(searchTerm) || farmer.includes(searchTerm)) {
+                    foundMarker = marker;
+                    marker.style.opacity = '1';
+                    marker.style.transform = 'scale(1.3)';
+                } else {
+                    marker.style.opacity = '0.3';
+                    marker.style.transform = 'scale(0.8)';
+                }
+            });
+            
+            if (foundMarker && searchTerm) {
+                showFarmerInfo(foundMarker);
+                showNotification(`Found: ${foundMarker.dataset.farmer} in ${foundMarker.dataset.location}`, 'success');
+            } else if (!searchTerm) {
+                // Reset all markers when search is cleared
+                markers.forEach(marker => {
+                    marker.style.opacity = '1';
+                    marker.style.transform = 'scale(1)';
+                });
+                closeFarmerInfo();
+            }
+        }
+
+        // Add search functionality to the addresses search input
+        document.addEventListener('DOMContentLoaded', function() {
+            const addressSearchInput = document.querySelector('#addresses .search-input');
+            if (addressSearchInput) {
+                addressSearchInput.addEventListener('input', searchLocation);
+            }
+        });
+    </script>
+</body>
+</html>
